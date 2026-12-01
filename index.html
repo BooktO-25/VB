@@ -101,6 +101,10 @@ nav a:hover{color:var(--fg)}
 .traffic{animation:traffic 7s linear infinite}
 @keyframes traffic{to{transform:translateX(-2100px)}}
 .scene:hover *{animation-play-state:paused}
+.enq{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--accent)}
+.enq:hover{text-decoration:underline}
+.fab{position:fixed;right:20px;bottom:20px;z-index:50;width:60px;height:60px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);transition:transform .2s}
+.fab:hover{transform:scale(1.08)}
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:72px 0}
 .stat{background:var(--bg);padding:30px 26px}
@@ -155,7 +159,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;display:flex;justify-cont
 </head>
 <body class="night" id="root">
 
-<a class="bar" href="#contact"><span class="dot"></span>Hurry: only 3–4 ad slots left this month. Book yours before they're gone →</a>
+<a class="bar" href="#contact" data-wa="Hi VB Creatives! I saw only 3–4 ad slots are left this month. I'd like to reserve one for my business. Can you share availability?"><span class="dot"></span>Hurry: only 3–4 ad slots left this month. Book yours before they're gone →</a>
 
 <div class="wrap">
 <header>
@@ -167,7 +171,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;display:flex;justify-cont
       <svg class="ic-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       <span id="themeText">Morning mode</span>
     </button>
-    <a class="btn btn-main" href="#contact">Book screens</a>
+    <a class="btn btn-main" href="#contact" data-wa="Hi VB Creatives! I want to book ad screens in Nellore for my business. Please share locations and details.">Book screens</a>
   </div>
 </header>
 
@@ -632,40 +636,40 @@ footer{border-top:1px solid var(--line);padding:32px 0;display:flex;justify-cont
 <section id="network" class="reveal">
   <div class="head"><div class="eyebrow">The network</div><h2 class="display">Where Nellore stops and looks.</h2><p class="muted">Screens at the table, in the cinema lobby and in the mall, with new venues every month.</p></div>
   <div class="grid">
-    <div class="card"><div class="tag">PRIME</div><div class="kind">CINEMA LOBBY</div><h3>Sri Hall</h3><p>~1k–2k daily footfall</p></div>
-    <div class="card"><div class="tag">PRIME</div><div class="kind">SNACKS &amp; SWEETS</div><h3>Narayana Mixture</h3><p>~1k–2k daily footfall</p></div>
-    <div class="card"><div class="tag">PRIME</div><div class="kind">RESTAURANT</div><h3>Suresh Hot Foods</h3><p>~1k–2k daily footfall</p></div>
-    <div class="card"><div class="tag">PRIME</div><div class="kind">CAFE</div><h3>Raasta Cafe</h3><p>~1k–2k daily footfall</p></div>
-    <div class="card"><div class="tag">PRIME</div><div class="kind">CAFE</div><h3>Friends Cafe</h3><p>~1k–2k daily footfall</p></div>
-    <div class="card"><div class="tag">PRIME</div><div class="kind">CAFE</div><h3>Cafe beside TDP Office</h3><p>~1k–2k daily footfall</p></div>
-    <div class="card"><div class="kind">MALL</div><h3>MGB Mall</h3><p>3 large 6×12 ft screens</p></div>
-    <div class="card"><div class="kind">CINEMA</div><h3>Theatre screens</h3><p>Screens across city theatres</p></div>
+    <div class="card"><div class="tag">PRIME</div><div class="kind">CINEMA LOBBY</div><h3>Sri Hall</h3><p>~1k–2k daily footfall</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to advertise on your screen at Sri Hall. Is a slot available?">Advertise here →</a></div>
+    <div class="card"><div class="tag">PRIME</div><div class="kind">SNACKS &amp; SWEETS</div><h3>Narayana Mixture</h3><p>~1k–2k daily footfall</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to advertise on your screen at Narayana Mixture. Is a slot available?">Advertise here →</a></div>
+    <div class="card"><div class="tag">PRIME</div><div class="kind">RESTAURANT</div><h3>Suresh Hot Foods</h3><p>~1k–2k daily footfall</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to advertise on your screen at Suresh Hot Foods. Is a slot available?">Advertise here →</a></div>
+    <div class="card"><div class="tag">PRIME</div><div class="kind">CAFE</div><h3>Raasta Cafe</h3><p>~1k–2k daily footfall</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to advertise on your screen at Raasta Cafe. Is a slot available?">Advertise here →</a></div>
+    <div class="card"><div class="tag">PRIME</div><div class="kind">CAFE</div><h3>Friends Cafe</h3><p>~1k–2k daily footfall</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to advertise on your screen at Friends Cafe. Is a slot available?">Advertise here →</a></div>
+    <div class="card"><div class="tag">PRIME</div><div class="kind">CAFE</div><h3>Cafe beside TDP Office</h3><p>~1k–2k daily footfall</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to advertise on your screen at Cafe beside TDP Office. Is a slot available?">Advertise here →</a></div>
+    <div class="card"><div class="kind">MALL</div><h3>MGB Mall</h3><p>3 large 6×12 ft screens</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to advertise on your screen at MGB Mall. Is a slot available?">Advertise here →</a></div>
+    <div class="card"><div class="kind">CINEMA</div><h3>Theatre screens</h3><p>Screens across city theatres</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to advertise on your screen at Theatre screens. Is a slot available?">Advertise here →</a></div>
   </div>
 </section>
 
 <section id="packages" class="reveal">
   <div class="head"><div class="eyebrow">Packages</div><h2 class="display">Packages for every brand.</h2><p class="muted">Founding members keep their rate for as long as they stay. Call us for a quote.</p></div>
-  <div class="hurry"><b>HURRY</b><span>Only 3–4 slots left on prime screens, booked first come, first served.</span><a class="btn btn-main" href="#contact">Reserve a slot</a></div>
+  <div class="hurry"><b>HURRY</b><span>Only 3–4 slots left on prime screens, booked first come, first served.</span><a class="btn btn-main" href="#contact" data-wa="Hi VB Creatives! I want to reserve a slot on your prime screens before they fill up. Please confirm availability and the founding-member rate.">Reserve a slot</a></div>
   <div class="grid">
-    <div class="card pkg"><div class="kind">TIER 1</div><div class="display">Starter</div><p>Test the waters in one part of town.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-ghost" href="#contact">Get a quote</a></div>
-    <div class="card pkg"><div class="kind">TIER 2</div><div class="display">Plus</div><p>Steady presence for local shops.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-ghost" href="#contact">Get a quote</a></div>
-    <div class="card pkg hot"><div class="tag">MOST POPULAR</div><div class="kind">TIER 3</div><div class="display">Boost</div><p>Prime venues and more plays a day.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-main" href="#contact">Get a quote</a></div>
-    <div class="card pkg"><div class="kind">TIER 4</div><div class="display">Pro</div><p>City-wide reach for growing brands.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-ghost" href="#contact">Get a quote</a></div>
-    <div class="card pkg"><div class="kind">TIER 5</div><div class="display">Elite</div><p>Every screen, top slots, full support.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-ghost" href="#contact">Get a quote</a></div>
+    <div class="card pkg"><div class="kind">TIER 1</div><div class="display">Starter</div><p>Test the waters in one part of town.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-ghost" href="#contact" data-wa="Hi VB Creatives! I'm interested in the Starter package to test screen ads in one part of town. Please share the quote and screens included.">Get a quote</a></div>
+    <div class="card pkg"><div class="kind">TIER 2</div><div class="display">Plus</div><p>Steady presence for local shops.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-ghost" href="#contact" data-wa="Hi VB Creatives! I'm interested in the Plus package for steady presence for my shop. Please share the quote and screens included.">Get a quote</a></div>
+    <div class="card pkg hot"><div class="tag">MOST POPULAR</div><div class="kind">TIER 3</div><div class="display">Boost</div><p>Prime venues and more plays a day.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-main" href="#contact" data-wa="Hi VB Creatives! I'm interested in the Boost package with prime venues and more plays a day. Please share the quote and locations.">Get a quote</a></div>
+    <div class="card pkg"><div class="kind">TIER 4</div><div class="display">Pro</div><p>City-wide reach for growing brands.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-ghost" href="#contact" data-wa="Hi VB Creatives! I'm interested in the Pro package for city-wide reach. Please share the quote and screen list.">Get a quote</a></div>
+    <div class="card pkg"><div class="kind">TIER 5</div><div class="display">Elite</div><p>Every screen, top slots, full support.</p><div class="left">Only 3–4 slots left</div><a class="btn btn-ghost" href="#contact" data-wa="Hi VB Creatives! I'm interested in the Elite package with every screen and top slots. Please share the quote and next steps.">Get a quote</a></div>
   </div>
 </section>
 
 <section id="services" class="reveal">
   <div class="head"><div class="eyebrow">VB Ad Agency</div><h2 class="display">More than screens.</h2><p class="muted">One team for your whole campaign: on screen, on the road, on Instagram and on Google.</p></div>
   <div class="grid">
-    <div class="card"><h3>Video ad production</h3><p>Shoot, edit and format ads for screens and reels.</p></div>
-    <div class="card"><h3>Instagram management</h3><p>Monthly handling with four videos made for you.</p></div>
-    <div class="card"><h3>SEO &amp; Google ranking</h3><p>Get found first when Nellore searches for what you sell.</p></div>
-    <div class="card"><h3>Google Business Profile</h3><p>Set up and optimised for Maps, reviews and calls.</p></div>
-    <div class="card"><h3>Website design</h3><p>Fast, mobile-first sites that turn visitors into enquiries.</p></div>
-    <div class="card"><h3>Meta &amp; Google ads</h3><p>Targeted online campaigns that back up your screen ads.</p></div>
-    <div class="card"><h3>Mobile bike screens</h3><p>Take your ad through the busiest roads, by the day.</p></div>
-    <div class="card"><h3>Influencer campaigns</h3><p>Local creators matched to your brand and audience.</p></div>
+    <div class="card"><h3>Video ad production</h3><p>Shoot, edit and format ads for screens and reels.</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I need a video ad made for screens and reels. Please share details and pricing.">Enquire on WhatsApp →</a></div>
+    <div class="card"><h3>Instagram management</h3><p>Monthly handling with four videos made for you.</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want you to manage my Instagram with monthly videos. Please share details and pricing.">Enquire on WhatsApp →</a></div>
+    <div class="card"><h3>SEO &amp; Google ranking</h3><p>Get found first when Nellore searches for what you sell.</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want my business to rank on Google in Nellore (SEO). Please share details and pricing.">Enquire on WhatsApp →</a></div>
+    <div class="card"><h3>Google Business Profile</h3><p>Set up and optimised for Maps, reviews and calls.</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want my Google Business Profile set up and optimised. Please share details and pricing.">Enquire on WhatsApp →</a></div>
+    <div class="card"><h3>Website design</h3><p>Fast, mobile-first sites that turn visitors into enquiries.</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I need a website for my business. Please share details and pricing.">Enquire on WhatsApp →</a></div>
+    <div class="card"><h3>Meta &amp; Google ads</h3><p>Targeted online campaigns that back up your screen ads.</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to run Meta and Google ads for my business. Please share details and pricing.">Enquire on WhatsApp →</a></div>
+    <div class="card"><h3>Mobile bike screens</h3><p>Take your ad through the busiest roads, by the day.</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to book mobile bike screens for my ad. Please share details and pricing.">Enquire on WhatsApp →</a></div>
+    <div class="card"><h3>Influencer campaigns</h3><p>Local creators matched to your brand and audience.</p><a class="enq" href="#contact" data-wa="Hi VB Creatives! I want to run an influencer campaign with local creators. Please share details and pricing.">Enquire on WhatsApp →</a></div>
   </div>
 </section>
 
@@ -676,8 +680,8 @@ footer{border-top:1px solid var(--line);padding:32px 0;display:flex;justify-cont
       <h2 class="display" style="font-size:clamp(40px,5vw,60px);margin:14px 0 18px">Put your brand where Nellore looks.</h2>
       <p class="muted" style="font-size:16px;line-height:1.65">Tell us about your business and we'll suggest the right screens and package within a day.</p>
       <p style="margin-top:28px;display:grid;gap:14px;font-size:16px">
-        <a href="tel:+91XXXXXXXXXX">Call: +91 XXXXX XXXXX</a>
-        <a id="waLink" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        <a href="tel:+919494492902">Call: +91 94944 92902</a>
+        <a href="#contact" data-wa="Hi VB Creatives! I'd like to know more about advertising on your screens in Nellore.">Chat on WhatsApp: +91 94944 92902</a>
         <span class="muted">Nellore, Andhra Pradesh</span>
       </p>
     </div>
@@ -696,9 +700,10 @@ footer{border-top:1px solid var(--line);padding:32px 0;display:flex;justify-cont
 <footer><span>© 2026 VB Creatives (Veera Bhadra) · VB Ad Agency · Nellore</span><span class="display" style="color:var(--accent2)">Reach beyond spaces.</span></footer>
 </div>
 
+<a class="fab" href="#contact" aria-label="Chat with VB Creatives on WhatsApp" data-wa="Hi VB Creatives! I found your website and want to advertise my business on your screens. Can we talk?"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></a>
 <script>
 // Set your WhatsApp number here (country code, no + or spaces), e.g. 919876543210
-var WHATSAPP_NUMBER = "91XXXXXXXXXX";
+var WHATSAPP_NUMBER = "919494492902";
 (function(){
   var root=document.getElementById('root'),btn=document.getElementById('themeToggle'),txt=document.getElementById('themeText'),meta=document.querySelector('meta[name=theme-color]');
   function apply(m){root.className=m?'morning':'night';txt.textContent=m?'Night mode':'Morning mode';btn.setAttribute('aria-label',m?'Switch to neon night mode':'Switch to bright morning mode');meta.content=m?'#FBF6EA':'#0B0716';}
@@ -710,10 +715,10 @@ var WHATSAPP_NUMBER = "91XXXXXXXXXX";
   document.querySelectorAll('.reveal').forEach(function(el){io?io.observe(el):el.classList.add('in');});
 
   var wa='https://wa.me/'+WHATSAPP_NUMBER;
-  document.getElementById('waLink').href=wa+'?text='+encodeURIComponent('Hi VB Creatives, I want to advertise on your screens.');
+  document.querySelectorAll('[data-wa]').forEach(function(a){a.href=wa+'?text='+encodeURIComponent(a.getAttribute('data-wa'));a.target='_blank';a.rel='noopener';});
   document.getElementById('leadForm').addEventListener('submit',function(e){
     e.preventDefault();var f=e.target;
-    var msg='Hi VB Creatives, I want to book screens.\nName: '+f.name.value+'\nPhone: '+f.phone.value+'\nBusiness: '+f.business.value+'\nPackage: '+f.package.value;
+    var msg='Hi VB Creatives! Please call me back about advertising on your screens.\n\nName: '+f.name.value+'\nPhone: '+f.phone.value+'\nBusiness: '+f.business.value+'\nPackage: '+f.package.value;
     window.open(wa+'?text='+encodeURIComponent(msg),'_blank');
   });
 })();
