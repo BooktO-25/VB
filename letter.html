@@ -91,6 +91,12 @@ td small{display:block;color:var(--mute);font-size:.86em}
 .pill{display:inline-block;background:var(--rose);color:#fff;font-size:.75em;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
 .note{font-size:.82em;color:var(--mute);margin-top:auto;padding-bottom:clamp(16px,4%,30px)}
 @media(max-width:600px){.airow{flex-direction:column}.fields{grid-template-columns:minmax(0,1fr)}.sheet{aspect-ratio:auto}.duo{grid-template-columns:minmax(0,1fr)}.headr{display:none}}
+html.pdfmode .wrap{max-width:none!important}
+html.pdfmode .sheet{width:794px!important;height:1123px!important;max-width:none!important;aspect-ratio:auto!important}
+html.pdfmode .duo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}
+html.pdfmode .headr{display:block!important}
+html.pdfmode .body{font-size:14.5px!important}
+html.pdfmode .hl{background:transparent!important;padding:0!important}
 @media print{@page{size:A4;margin:0}.body{font-size:14.5px!important}html,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{display:none}.wrap{padding:0;max-width:none}.sheet{box-shadow:none;margin:0;max-width:none;width:210mm;height:297mm;aspect-ratio:auto;page-break-after:always}.hl{background:transparent}}
 </style>
 </head>
@@ -122,7 +128,7 @@ td small{display:block;color:var(--mute);font-size:.86em}
       <label class="pick">Main<input type="color" id="c-main" value="#0f4c5c"></label>
       <label class="pick">Accent<input type="color" id="c-acc" value="#ff6b4a"></label>
     </div>
-    <div class="printrow"><button type="button" id="printBtn">Print / Save as PDF</button><button type="button" id="pdfBtn" hidden>Download PDF</button><span id="pdf-status" role="status"></span>
+    <div class="printrow"><button type="button" id="printBtn">Print / Save as PDF</button><button type="button" id="pdfBtn" hidden>Download PDF</button><a id="openPrint" class="lnk" href="https://vb-creatives.vercel.app/letter" target="_blank" rel="noopener" hidden>Open print page with this wording</a><span id="pdf-status" role="status"></span>
     <span class="tip">Pick A4, margins "None", and turn on "Background graphics". The form won't print.</span></div>
   </section>
 
@@ -346,6 +352,16 @@ td small{display:block;color:var(--mute);font-size:.86em}
     try { localStorage.setItem('vbLetter', JSON.stringify(v)); } catch (e) {}
   }
   document.getElementById('printBtn').addEventListener('click', () => window.print());
+  // Wording handed over from the Claude version of this page (#d=...).
+  if (location.hash.startsWith('#d=')) {
+    try {
+      const d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3))))));
+      if (d && validText(d.t)) { TEXT = d.t; try { localStorage.setItem('vbLetterText', JSON.stringify(d.t)); } catch (e) {} renderText(); }
+      if (d && d.f && typeof d.f === 'object') keys.forEach(k => { if (typeof d.f[k] === 'string') store[k] = d.f[k].slice(0, 300); });
+      if (d && Array.isArray(d.c) && /^#[0-9a-f]{6}$/i.test(d.c[0]) && /^#[0-9a-f]{6}$/i.test(d.c[1])) setColours(d.c[0], d.c[1], true);
+      window.history.replaceState(null, '', location.pathname);
+    } catch (e) {}
+  }
   keys.forEach(k => {
     const el = get(k);
     if (typeof store[k] === 'string') el.value = store[k];
@@ -360,6 +376,13 @@ td small{display:block;color:var(--mute);font-size:.86em}
   let busy = false, aiCtl = null;
   if (window.claude && typeof window.claude.use === 'function') {
     document.getElementById('printBtn').hidden = true;
+    const op = document.getElementById('openPrint'); op.hidden = false;
+    const refreshLink = () => {
+      const f = {}; keys.forEach(k => { f[k] = get(k).value.trim().slice(0, 300); });
+      const data = { t: TEXT, f, c: [cMain.value, cAcc.value] };
+      try { op.href = 'https://vb-creatives.vercel.app/letter#d=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(data))))); } catch (e) {}
+    };
+    op.addEventListener('pointerdown', refreshLink); op.addEventListener('focus', refreshLink); op.addEventListener('click', refreshLink);
     window.claude.use('sample').then(sample => {
       if (!sample) return;
       const box = document.getElementById('ai'); box.hidden = false;
@@ -403,10 +426,22 @@ ${JSON.stringify(TEXT)}`;
         if (typeof html2canvas === 'undefined' || !window.jspdf) { st.textContent = 'PDF tools did not load.'; return; }
         btn.disabled = true; const old = btn.textContent; btn.textContent = 'Making PDF…';
         try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
           const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+          document.documentElement.classList.add('pdfmode');
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
           const sheets = [...document.querySelectorAll('.sheet')];
           for (let i = 0; i < sheets.length; i++) {
-            const c = await html2canvas(sheets[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+            const c = await html2canvas(sheets[i], {
+              scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 1100, windowHeight: 1400,
+              onclone: (doc, el) => {
+                // Lay the page out at true A4 desktop size, whatever screen the viewer is on.
+                el.style.cssText += ';width:794px!important;height:1123px!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;box-shadow:none!important';
+                const fix = doc.createElement('style');
+                fix.textContent = 'html,body,.wrap{background:#fff!important}.card{display:none!important}.body{font-size:14.5px!important}.duo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}.headr{display:block!important}*{letter-spacing:0!important;font-variant-ligatures:none!important;text-rendering:auto!important}.hl{background:transparent!important;padding:0!important}';
+                doc.head.appendChild(fix);
+              }
+            });
             if (i) pdf.addPage();
             pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
           }
@@ -420,7 +455,7 @@ ${JSON.stringify(TEXT)}`;
             : c === 'rate_limited' ? 'A save is already waiting for your answer; check for a prompt, then try again.'
             : 'PDF was not saved' + (c ? ' (' + c + ')' : e && e.message ? ' (' + String(e.message).slice(0, 80) + ')' : '') + '. Try again, or use the Vercel page and print.';
         }
-        finally { btn.disabled = false; btn.textContent = old; }
+        finally { document.documentElement.classList.remove('pdfmode'); btn.disabled = false; btn.textContent = old; }
       });
     });
   }
