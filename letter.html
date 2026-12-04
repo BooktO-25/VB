@@ -48,8 +48,20 @@ input:focus{outline:2px solid var(--rose);outline-offset:1px;border-color:transp
 input[type=file]{padding:8px;font-size:14px}
 .printrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 10px}
 .printrow .tip{margin:0}
-#printBtn{font:700 16px Manrope,sans-serif;background:var(--plum);color:#fff;border:0;border-radius:10px;padding:12px 20px;min-height:44px;cursor:pointer}
-#printBtn:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+#printBtn,#pdfBtn,#ai-go{font:700 16px Manrope,sans-serif;background:var(--plum);color:#fff;border:0;border-radius:10px;padding:12px 20px;min-height:44px;cursor:pointer}
+#printBtn:focus-visible,#pdfBtn:focus-visible,#ai-go:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.ai{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.chips button{font:600 13px Manrope,sans-serif;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 12px;min-height:40px;cursor:pointer}
+.chips button:hover{border-color:var(--rose)}
+.airow{display:flex;gap:8px;align-items:stretch}
+.airow textarea{flex:1;font:16px Manrope,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;resize:vertical;min-height:52px}
+.airow textarea:focus{outline:2px solid var(--rose);border-color:transparent}
+.airow2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px;font-size:13px;color:var(--mute)}
+#ai-status{flex:1}
+.lnk{background:none;border:0;color:var(--plum);font:600 13px Manrope,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 2px}
+.lnk:disabled{opacity:.4;cursor:default}
+.warn{color:#b3261e;font-weight:600}
 .colours{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
 .clab{font-size:13px;font-weight:600;color:var(--mute)}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
@@ -78,7 +90,7 @@ td.p{text-align:right;white-space:nowrap;font-weight:700;color:var(--plum)}
 td small{display:block;color:var(--mute);font-size:.86em}
 .pill{display:inline-block;background:var(--rose);color:#fff;font-size:.75em;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
 .note{font-size:.82em;color:var(--mute);margin-top:auto;padding-bottom:clamp(16px,4%,30px)}
-@media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr)}.sheet{aspect-ratio:auto}.duo{grid-template-columns:minmax(0,1fr)}.headr{display:none}}
+@media(max-width:600px){.airow{flex-direction:column}.fields{grid-template-columns:minmax(0,1fr)}.sheet{aspect-ratio:auto}.duo{grid-template-columns:minmax(0,1fr)}.headr{display:none}}
 @media print{@page{size:A4;margin:0}.body{font-size:14.5px!important}html,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{display:none}.wrap{padding:0;max-width:none}.sheet{box-shadow:none;margin:0;max-width:none;width:210mm;height:297mm;aspect-ratio:auto;page-break-after:always}.hl{background:transparent}}
 </style>
 </head>
@@ -96,13 +108,21 @@ td small{display:block;color:var(--mute);font-size:.86em}
       <label class="full">Their ad or logo image (shows on every screen in the letter)<input id="f-img" type="file" accept="image/*"></label>
       <label class="full">Sample report link (becomes the QR code)<input id="f-link" placeholder="Paste a client's live report link" inputmode="url" autocomplete="off"></label>
     </div>
+    <div class="ai" id="ai" hidden>
+      <label for="ai-ask">Ask Claude to change the wording</label>
+      <div class="chips" id="chips"></div>
+      <div class="airow"><textarea id="ai-ask" rows="2" placeholder="e.g. Make it warmer and mention our Sankranti offer"></textarea>
+      <button type="button" id="ai-go">Rewrite</button></div>
+      <div class="airow2"><span id="ai-status" role="status"></span>
+      <button type="button" class="lnk" id="ai-undo" disabled>Undo</button><button type="button" class="lnk" id="ai-reset">Original wording</button></div>
+    </div>
     <div class="colours">
       <span class="clab">Colours</span>
       <div class="sw" id="swatches"></div>
       <label class="pick">Main<input type="color" id="c-main" value="#0f4c5c"></label>
       <label class="pick">Accent<input type="color" id="c-acc" value="#ff6b4a"></label>
     </div>
-    <div class="printrow"><button type="button" id="printBtn">Print / Save as PDF</button>
+    <div class="printrow"><button type="button" id="printBtn">Print / Save as PDF</button><button type="button" id="pdfBtn" hidden>Download PDF</button>
     <span class="tip">Pick A4, margins "None", and turn on "Background graphics". The form won't print.</span></div>
   </section>
 
@@ -114,26 +134,22 @@ td small{display:block;color:var(--mute);font-size:.86em}
     </header>
     <div class="body">
       <div class="date" id="today"></div>
-      <p>Dear <span data-f="name" data-ph="Owner's name"></span>,</p>
-      <p>Every day, more than a thousand people pass our screen at <span data-f="loc" data-ph="nearest screen location"></span> while they eat, sip tea or shop. Many of them are the customers <span data-f="biz" data-ph="your business"></span> wants to reach.</p>
+      <p id="t-greeting"></p>
+      <p id="t-intro"></p>
       <div class="duo">
         <div class="screen"><div class="scenes" id="scenes"></div>
           <div class="cap">Your ad, on our screens at cafés, messes, malls and eateries.</div>
         </div>
         <div>
-          <p style="margin-bottom:.5em">I'm Surya from VB Creatives. We run digital screens at busy cafés, messes, malls and eateries across Nellore, each seen by 1,000 to 2,000 people a day.</p>
-          <p style="margin:0">I'm writing instead of walking in because I know how little spare time an owner has.</p>
+          <p id="t-who1" style="margin-bottom:.5em"></p>
+          <p id="t-who2" style="margin:0"></p>
         </div>
       </div>
-      <p>What makes our screens worth your money:</p>
-      <ul class="why">
-        <li><b>Proof, not promises.</b> A live report link shows every screen your ad ran on and how many times it played.</li>
-        <li><b>Changed the same day.</b> New offer, festival sale, new arrival: we update every screen within hours.</li>
-        <li><b>Simple pricing.</b> ₹1,000 per screen a month, from ₹5,000 for 5 screens. The full rate card is overleaf.</li>
-      </ul>
-      <p style="margin-top:.9em">Scan the code to see a real report from one of our current advertisers. I'll call in a few days; if you'd like to talk sooner, call or WhatsApp me on <span data-f="phone" data-ph="your phone"></span>. Ten minutes at a time that suits you is all I ask.</p>
+      <p id="t-whyLead"></p>
+      <ul class="why" id="t-why"></ul>
+      <p id="t-closing" style="margin-top:.9em"></p>
       <div class="sign">
-        <div>With regards,<div class="sig">Surya</div><div style="font-size:.9em;color:var(--mute)">Founder, VB Creatives</div></div>
+        <div><span id="t-signoff">With regards,</span><div class="sig">Surya</div><div style="font-size:.9em;color:var(--mute)">Founder, VB Creatives</div></div>
         <div class="qr"><div id="qr"><span style="font-size:.8em;padding:6px">QR appears when you paste the report link</span></div>Live sample report</div>
       </div>
     </div>
@@ -176,9 +192,55 @@ td small{display:block;color:var(--mute);font-size:.86em}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
   const keys = ['name','biz','loc','phone','link'];
+  const DEFAULT_TEXT = {
+    greeting: "Dear {name},",
+    intro: "Every day, more than a thousand people pass our screen at {loc} while they eat, sip tea or shop. Many of them are the customers {biz} wants to reach.",
+    who1: "I'm Surya from VB Creatives. We run digital screens at busy cafés, messes, malls and eateries across Nellore, each seen by 1,000 to 2,000 people a day.",
+    who2: "I'm writing instead of walking in because I know how little spare time an owner has.",
+    whyLead: "What makes our screens worth your money:",
+    why: [
+      ["Proof, not promises.", "A live report link shows every screen your ad ran on and how many times it played."],
+      ["Changed the same day.", "New offer, festival sale, new arrival: we update every screen within hours."],
+      ["Simple pricing.", "₹1,000 per screen a month, from ₹5,000 for 5 screens. The full rate card is overleaf."]
+    ],
+    closing: "Scan the code to see a real report from one of our current advertisers. I'll call in a few days; if you'd like to talk sooner, call or WhatsApp me on {phone}. Ten minutes at a time that suits you is all I ask.",
+    signoff: "With regards,"
+  };
+  const PH = {name:"Owner's name", biz:"your business", loc:"nearest screen location", phone:"your phone"};
+  const escH = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function validText(t){
+    if (!t || typeof t !== 'object') return false;
+    for (const k of ['greeting','intro','who1','who2','whyLead','closing','signoff']) if (typeof t[k] !== 'string' || t[k].length > 900) return false;
+    return Array.isArray(t.why) && t.why.length >= 1 && t.why.length <= 5 && t.why.every(w => Array.isArray(w) && w.length === 2 && w.every(x => typeof x === 'string' && x.length < 400));
+  }
+  let TEXT = DEFAULT_TEXT;
+  try { const sv = JSON.parse(localStorage.getItem('vbLetterText') || 'null'); if (validText(sv)) TEXT = sv; } catch (e) {}
+  const history = [];
+  const tok = str => escH(str).replace(/\{(name|biz|loc|phone)\}/g, (_, k) => `<span data-f="${k}" data-ph="${PH[k]}"></span>`);
+  function renderText(){
+    for (const k of ['greeting','intro','who1','who2','whyLead','closing','signoff']) document.getElementById('t-' + k).innerHTML = tok(TEXT[k]);
+    document.getElementById('t-why').innerHTML = TEXT.why.map(w => `<li><b>${tok(w[0])}</b> ${tok(w[1])}</li>`).join('');
+  }
+  function fitCheck(){
+    const b = document.querySelector('.sheet .body');
+    const st = document.getElementById('ai-status');
+    if (!b || !st) return;
+    if (b.scrollHeight > b.clientHeight + 2) { st.textContent = 'The letter is now too long for one page. Ask Claude to shorten it.'; st.className = 'warn'; }
+    else if (st.className === 'warn') { st.textContent = ''; st.className = ''; }
+  }
+  function setText(t, push){
+    if (push) history.push(TEXT);
+    TEXT = t;
+    try { localStorage.setItem('vbLetterText', JSON.stringify(t)); } catch (e) {}
+    document.getElementById('ai-undo').disabled = history.length === 0;
+    renderText(); render(); setTimeout(fitCheck, 50);
+  }
+  renderText();
   const PRESETS = [
     ['Teal & coral','#0f4c5c','#ff6b4a'],['Royal blue & gold','#1d3c8f','#e0a526'],['Black & red','#151515','#e63946'],
     ['Plum & rose','#2b1140','#e5336d'],['Forest & mustard','#1f4d2e','#e3b23c'],['Maroon & gold','#6b0f1a','#d4a017'],
@@ -287,6 +349,73 @@ td small{display:block;color:var(--mute);font-size:.86em}
     el.addEventListener('input', render);
   });
   render();
+  setTimeout(fitCheck, 300);
+
+  // ---- Claude-in-the-page (works where the page runs inside Claude) ----
+  const CHIPS = ['Shorter and punchier','Warmer, more personal','More persuasive','Add a festival offer line','Simpler English','Telugu version'];
+  document.getElementById('chips').innerHTML = CHIPS.map(c => `<button type="button">${escH(c)}</button>`).join('');
+  let busy = false, aiCtl = null;
+  if (window.claude && typeof window.claude.use === 'function') {
+    document.getElementById('printBtn').hidden = true;
+    window.claude.use('sample').then(sample => {
+      if (!sample) return;
+      const box = document.getElementById('ai'); box.hidden = false;
+      const st = document.getElementById('ai-status'), ask = document.getElementById('ai-ask'), go = document.getElementById('ai-go');
+      async function rewrite(instr){
+        instr = (instr || '').trim();
+        if (!instr || busy) return;
+        busy = true; go.disabled = true; st.className = ''; st.textContent = 'Claude is rewriting…';
+        aiCtl = new AbortController();
+        const prompt = `You edit a printed sales letter from VB Creatives, a digital screen advertising (DOOH) business in Nellore, India, written by its founder Surya to a local business owner. The letter must fit on one A4 page next to a picture, so keep the total length about the same unless the instruction asks for shorter or longer.
+
+Rules:
+- Return ONLY a JSON object with exactly these keys: greeting, intro, who1, who2, whyLead, why, closing, signoff. "why" is an array of 2 to 4 pairs [boldTitle, sentence].
+- Keep the placeholders {name}, {biz}, {loc}, {phone} exactly as written wherever they make sense; never invent names, numbers or phone numbers.
+- Facts you may use: screens at cafés, messes, malls and eateries across Nellore; 1,000 to 2,000 people a day per venue; live report link proving every play; same-day ad changes; ₹1,000 per screen a month, from ₹5,000 for 5 screens; MGB Mall's 3 giant screens; the rate card is on page 2. Do not add other prices, discounts or claims unless the instruction gives them.
+- Plain, warm, respectful Indian business English unless asked for another language.
+
+Instruction: ${instr}
+
+Current letter (JSON):
+${JSON.stringify(TEXT)}`;
+        try {
+          const out = await sample.json(prompt, { signal: aiCtl.signal, modelTier: 'default' });
+          if (!validText(out)) throw { message: 'Claude returned something I could not use. Try again.' };
+          setText(out, true);
+          st.textContent = 'Done. Check the letter below.';
+        } catch (e) {
+          st.className = 'warn';
+          st.textContent = e && e.code === 'not_granted' ? 'Claude access was not allowed for this page.' : e && e.code === 'rate_limited' ? 'Too many requests; wait a minute and try again.' : (e && e.message) || 'Something went wrong. Try again.';
+        } finally { busy = false; go.disabled = false; }
+      }
+      go.addEventListener('click', () => rewrite(ask.value));
+      ask.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); rewrite(ask.value); } });
+      document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ask.value = b.textContent; rewrite(b.textContent); } });
+    });
+    window.claude.use('downloads').then(dl => {
+      if (!dl) return;
+      const btn = document.getElementById('pdfBtn'); btn.hidden = false;
+      btn.addEventListener('click', async () => {
+        const st = document.getElementById('ai-status');
+        if (typeof html2canvas === 'undefined' || !window.jspdf) { st.textContent = 'PDF tools did not load.'; return; }
+        btn.disabled = true; const old = btn.textContent; btn.textContent = 'Making PDF…';
+        try {
+          const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+          const sheets = [...document.querySelectorAll('.sheet')];
+          for (let i = 0; i < sheets.length; i++) {
+            const c = await html2canvas(sheets[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+            if (i) pdf.addPage();
+            pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+          }
+          const nm = (document.getElementById('f-biz').value.trim() || 'letter').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40);
+          await dl.save({ filename: `VB-Creatives-${nm}.pdf`, data: pdf.output('blob') });
+        } catch (e) { st.className = 'warn'; st.textContent = 'PDF was not saved.'; }
+        finally { btn.disabled = false; btn.textContent = old; }
+      });
+    });
+  }
+  document.getElementById('ai-undo').addEventListener('click', () => { if (history.length) setText(history.pop(), false); });
+  document.getElementById('ai-reset').addEventListener('click', () => setText(DEFAULT_TEXT, true));
 }
 </script>
 </body>
