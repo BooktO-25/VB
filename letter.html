@@ -13,7 +13,7 @@
    PICTURE: page 1's mock screen showing the reader's own business name, live as you type.
    COLOUR and TYPE: main colour letterhead (picker, default deep teal), paper white, accent (default coral); Instrument Serif + Manrope.
    LAYOUT: fill-in card on top, then page 1 (letter) and page 2 (rate card), A4-proportioned, print-ready. */
-:root{color-scheme:light;--desk:#e6eeef;--paper:#ffffff;--ink:#132126;--mute:#58696e;--plum:#0f4c5c;--rose:#ff6b4a;--line:#dce7e9;--plum2:color-mix(in srgb,var(--plum) 78%,#ffffff);--tint:color-mix(in srgb,var(--rose) 16%,#ffffff);--soft:color-mix(in srgb,var(--rose) 40%,#ffffff)}
+:root{color-scheme:light;--desk:#e6eeef;--paper:#ffffff;--ink:#132126;--mute:#58696e;--plum:#0f4c5c;--rose:#ff6b4a;--line:#dce7e9;--plum2:#3f707d;--tint:#ffe9e4;--soft:#ffc4b7}
 :root[data-theme=dark]{--desk:#0c1a1e}
 :root[data-theme=light]{--desk:#e6eeef}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#0c1a1e}}
@@ -122,7 +122,7 @@ td small{display:block;color:var(--mute);font-size:.86em}
       <label class="pick">Main<input type="color" id="c-main" value="#0f4c5c"></label>
       <label class="pick">Accent<input type="color" id="c-acc" value="#ff6b4a"></label>
     </div>
-    <div class="printrow"><button type="button" id="printBtn">Print / Save as PDF</button><button type="button" id="pdfBtn" hidden>Download PDF</button>
+    <div class="printrow"><button type="button" id="printBtn">Print / Save as PDF</button><button type="button" id="pdfBtn" hidden>Download PDF</button><span id="pdf-status" role="status"></span>
     <span class="tip">Pick A4, margins "None", and turn on "Background graphics". The form won't print.</span></div>
   </section>
 
@@ -249,6 +249,9 @@ td small{display:block;color:var(--mute);font-size:.86em}
   const cMain = document.getElementById('c-main'), cAcc = document.getElementById('c-acc');
   function setColours(m, a, save) {
     root.style.setProperty('--plum', m); root.style.setProperty('--rose', a);
+    // Mixed shades computed here (not CSS color-mix) so the PDF renderer can read them.
+    const mix = (hex, pct) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255]; return '#' + c.map(v => Math.round(v * pct + 255 * (1 - pct)).toString(16).padStart(2, '0')).join(''); };
+    root.style.setProperty('--plum2', mix(m, .78)); root.style.setProperty('--tint', mix(a, .16)); root.style.setProperty('--soft', mix(a, .40));
     cMain.value = m; cAcc.value = a;
     document.querySelectorAll('#swatches button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m && b.dataset.a === a)));
     if (save) { try { localStorage.setItem('vbLetterCol', JSON.stringify([m, a])); } catch (e) {} }
@@ -396,7 +399,7 @@ ${JSON.stringify(TEXT)}`;
       if (!dl) return;
       const btn = document.getElementById('pdfBtn'); btn.hidden = false;
       btn.addEventListener('click', async () => {
-        const st = document.getElementById('ai-status');
+        const st = document.getElementById('pdf-status'); st.className = ''; st.textContent = '';
         if (typeof html2canvas === 'undefined' || !window.jspdf) { st.textContent = 'PDF tools did not load.'; return; }
         btn.disabled = true; const old = btn.textContent; btn.textContent = 'Making PDF…';
         try {
@@ -409,7 +412,14 @@ ${JSON.stringify(TEXT)}`;
           }
           const nm = (document.getElementById('f-biz').value.trim() || 'letter').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40);
           await dl.save({ filename: `VB-Creatives-${nm}.pdf`, data: pdf.output('blob') });
-        } catch (e) { st.className = 'warn'; st.textContent = 'PDF was not saved.'; }
+        } catch (e) {
+          st.className = 'warn';
+          const c = e && e.code;
+          st.textContent = c === 'declined' ? 'Save was cancelled.'
+            : c === 'host_unavailable' ? 'This app cannot save files. Open the letter in a browser (claude.ai) or on a computer to download the PDF.'
+            : c === 'rate_limited' ? 'A save is already waiting for your answer; check for a prompt, then try again.'
+            : 'PDF was not saved' + (c ? ' (' + c + ')' : e && e.message ? ' (' + String(e.message).slice(0, 80) + ')' : '') + '. Try again, or use the Vercel page and print.';
+        }
         finally { btn.disabled = false; btn.textContent = old; }
       });
     });
